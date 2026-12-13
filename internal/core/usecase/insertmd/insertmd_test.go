@@ -102,6 +102,24 @@ func TestInsertMdWritesBlockWithFooter(t *testing.T) {
 	}
 }
 
+func TestInsertMdWritesCRLFBlockWithFooter(t *testing.T) {
+	content := "# Title\r\n\r\n<!--ts-->\r\nstale\r\n<!--te-->\r\n\r\n## Section\r\n"
+	uc, writer, _, _ := newTestInsertMd(Config{}, content, entity.Toc{"* [Title](#title)"})
+
+	if _, err := uc.Do(context.Background(), "README.md"); err != nil {
+		t.Fatal(err)
+	}
+	want := "# Title\r\n\r\n<!--ts-->\r\n" +
+		"* [Title](#title)\r\n" +
+		"\r\n" +
+		"<!-- Created by https://github.com/ekalinin/github-markdown-toc.go -->\r\n" +
+		"<!-- Added by: tester, at: 2026-08-12T13:45:06Z -->\r\n" +
+		"<!--te-->\r\n\r\n## Section\r\n"
+	if string(writer.got) != want {
+		t.Errorf("got written file\n%q\nwant\n%q", writer.got, want)
+	}
+}
+
 func TestInsertMdHideFooter(t *testing.T) {
 	content := "<!--ts-->\n<!--te-->\n"
 	uc, writer, _, _ := newTestInsertMd(Config{HideFooter: true}, content, entity.Toc{"* [Title](#title)"})

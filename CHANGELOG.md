@@ -87,6 +87,8 @@ Planned release: 2.1.0.
 
 ### Fixed
 
+- `--insert` uses the opening TOC marker's line ending for every inserted line,
+  including the footer. ([#101](https://github.com/ekalinin/github-markdown-toc.go/issues/101))
 - `--debug` writes its HTML dump next to the document you named. With `--skip-header`
   the dump used to be named after an internal temporary copy and was left behind in
   the temp directory.

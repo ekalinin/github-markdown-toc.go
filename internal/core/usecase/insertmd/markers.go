@@ -13,9 +13,8 @@ var (
 	ErrMarkersOutOfOrder   = errors.New("the <!--te--> marker precedes <!--ts-->")
 )
 
-// replaceBetweenMarkers puts block between the TOC markers. The markers themselves
-// and everything around them are left byte for byte as they were, so a document with
-// CRLF endings keeps them outside the replaced block.
+// replaceBetweenMarkers writes the block using the opening marker's line ending
+// and preserves the markers and surrounding content byte for byte.
 func replaceBetweenMarkers(content, block []byte) ([]byte, error) {
 	lines := strings.Split(string(content), "\n")
 
@@ -48,7 +47,13 @@ func replaceBetweenMarkers(content, block []byte) ([]byte, error) {
 	result := make([]string, 0, len(lines))
 	result = append(result, lines[:startIdx+1]...)
 	if len(block) > 0 {
-		result = append(result, strings.Split(string(block), "\n")...)
+		crlf := strings.HasSuffix(lines[startIdx], "\r")
+		for line := range strings.SplitSeq(string(block), "\n") {
+			if crlf && !strings.HasSuffix(line, "\r") {
+				line += "\r"
+			}
+			result = append(result, line)
+		}
 	}
 	result = append(result, lines[endIdx:]...)
 	return []byte(strings.Join(result, "\n")), nil

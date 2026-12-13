@@ -32,10 +32,33 @@ func TestReplaceBetweenMarkers(t *testing.T) {
 			want:    "  <!--ts-->\n* [A](#a)\n  <!--te-->\n",
 		},
 		{
-			name:    "tolerates CRLF line endings",
+			name:    "matches CRLF line endings",
 			content: "# Title\r\n<!--ts-->\r\nstale\r\n<!--te-->\r\n",
+			block:   "* [Title](#title)\n* [Section](#section)",
+			want:    "# Title\r\n<!--ts-->\r\n* [Title](#title)\r\n* [Section](#section)\r\n<!--te-->\r\n",
+		},
+		{
+			name:    "uses the CRLF opening marker in a mixed file",
+			content: "# Title\n \t<!--ts--> \t\r\nstale\n <!--te--> \n## Section\r\nlast",
 			block:   "* [Title](#title)",
-			want:    "# Title\r\n<!--ts-->\r\n* [Title](#title)\n<!--te-->\r\n",
+			want:    "# Title\n \t<!--ts--> \t\r\n* [Title](#title)\r\n <!--te--> \n## Section\r\nlast",
+		},
+		{
+			name:    "uses the LF opening marker in a mixed file",
+			content: "# Title\r\n<!--ts-->\nstale\r\n<!--te-->\r\n",
+			block:   "* [Title](#title)\n* [Section](#section)",
+			want:    "# Title\r\n<!--ts-->\n* [Title](#title)\n* [Section](#section)\n<!--te-->\r\n",
+		},
+		{
+			name:    "keeps an unterminated closing marker",
+			content: "<!--ts-->\r\n<!--te-->",
+			block:   "* [Title](#title)",
+			want:    "<!--ts-->\r\n* [Title](#title)\r\n<!--te-->",
+		},
+		{
+			name:    "clears the old block with an empty replacement",
+			content: "<!--ts-->\r\nstale\r\n<!--te-->",
+			want:    "<!--ts-->\r\n<!--te-->",
 		},
 		{
 			name:    "no markers",

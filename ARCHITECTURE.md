@@ -384,12 +384,11 @@ Controller
 `InsertMd` wraps `localChain` rather than replacing it: it delegates to
 `localChain.Do` to obtain the TOC, then reads the *current, untrimmed* file,
 validates that it has exactly one `<!--ts-->` / `<!--te-->` marker pair in order, and
-rewrites only the block between them, byte for byte outside that block. This is what
-makes `--insert --skip-header` correct together: the TOC is built from the content
-after the existing block (because `localChain` trimmed it away before building the
-TOC), while the rewrite step still sees, and correctly replaces, the existing block
-in the real file. The backup step runs before the rewrite so a failed rewrite still
-leaves a pristine copy on disk; it is skipped when `Insert.NoBackup` is set.
+rewrites the block between them using the opening marker's line ending. The markers
+and surrounding content are preserved byte for byte. With `--insert --skip-header`,
+`localChain` builds the TOC from the content after the closing marker, and the rewrite
+step replaces the existing block in the original file. Unless `Insert.NoBackup` is set,
+the backup runs before the rewrite so a failed rewrite leaves a pristine copy on disk.
 `FileWriter.WriteAtomic` writes through a temporary file in the same directory and
 renames it over the target, so a failed write cannot truncate the original.
 `Notifier` reports the backup path and the rewritten path on stderr, separate from

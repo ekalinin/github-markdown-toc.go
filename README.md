@@ -341,8 +341,9 @@ $ ./gh-md-toc --insert README.md
 ```
 
 Everything between the two markers is replaced with the generated TOC; the markers
-themselves and the rest of the document are left untouched. The `Table of Contents`
-heading is not written into the file, only the list itself.
+themselves and the rest of the document are left untouched. Inserted lines match
+the opening marker's line ending (LF or CRLF). The `Table of Contents` heading is
+not written into the file, only the list itself.
 
 `--insert` only works on local files. A remote URL passed alongside `--insert` is
 reported as not local and left unmodified, instead of failing the whole run.

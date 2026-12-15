@@ -87,6 +87,8 @@ Planned release: 2.1.0.
 
 ### Fixed
 
+- TOC labels for local files, standard input, and raw Markdown URLs use plain
+  heading text. ([#99](https://github.com/ekalinin/github-markdown-toc.go/issues/99))
 - `--debug` writes its HTML dump next to the document you named. With `--skip-header`
   the dump used to be named after an internal temporary copy and was left behind in
   the temp directory.

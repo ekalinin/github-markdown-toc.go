@@ -76,6 +76,22 @@ func TestRegexpExtractorExtractsCurrentHeadings(t *testing.T) {
 	}
 }
 
+func TestRegexpExtractorKeepsOnlyHeadingText(t *testing.T) {
+	extractor, err := NewRegexpExtractor(version.GH_2024_03)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const html = `<div class="markdown-heading"><h2 class="heading-element">See <a href="/docs" title="a > b"><strong>docs</strong></a> <img src="diagram.png" alt="diagram"> &amp; <code>&lt;3</code></h2><a id="user-content-see-docs" class="anchor-element" aria-label="Permalink: See docs" href="#see-docs"></a></div>`
+	got, err := extractor.Extract(context.Background(), html)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []entity.Heading{{Level: 2, Text: "See docs  &amp; &lt;3", Anchor: "see-docs"}}
+	if !slices.Equal(got, want) {
+		t.Errorf("got headings %v, want %v", got, want)
+	}
+}
+
 func TestRegexpExtractorUnescapesAnchor(t *testing.T) {
 	extractor, err := NewRegexpExtractor(version.GH_2024_03)
 	if err != nil {

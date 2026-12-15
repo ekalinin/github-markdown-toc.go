@@ -445,7 +445,7 @@ external representation
 
 The extractors only understand their external formats:
 
-- `RegexpExtractor` parses GitHub-rendered HTML;
+- `RegexpExtractor` parses GitHub-rendered HTML and collects heading text with an HTML tokenizer;
 - `JSONExtractor` parses GitHub JSON data.
 
 `Renderer` is the single implementation of TOC formatting rules:

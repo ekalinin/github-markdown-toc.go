@@ -156,6 +156,9 @@ ok      _~/projects/my/github-toc.go    0.003s
 Usage
 =====
 
+For local files, standard input, and raw Markdown URLs, TOC labels use the
+heading text, including the text of inline links and emphasis.
+
 STDIN
 -----
 

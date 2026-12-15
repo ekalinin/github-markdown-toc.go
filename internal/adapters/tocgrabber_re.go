@@ -11,6 +11,7 @@ import (
 	"github.com/ekalinin/github-markdown-toc.go/v2/internal/core/entity"
 	"github.com/ekalinin/github-markdown-toc.go/v2/internal/utils"
 	"github.com/ekalinin/github-markdown-toc.go/v2/internal/version"
+	"golang.org/x/net/html"
 )
 
 // RegexpExtractor extracts headings from GitHub-rendered HTML.
@@ -57,12 +58,12 @@ func NewRegexpExtractor(reVersion string) (*RegexpExtractor, error) {
 	return &RegexpExtractor{re: re}, nil
 }
 
-func (e *RegexpExtractor) Extract(ctx context.Context, html string) ([]entity.Heading, error) {
+func (e *RegexpExtractor) Extract(ctx context.Context, renderedHTML string) ([]entity.Heading, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
 
-	matches := e.re.FindAllStringSubmatch(html, -1)
+	matches := e.re.FindAllStringSubmatch(renderedHTML, -1)
 	headings := make([]entity.Heading, 0, len(matches))
 	for _, match := range matches {
 		if err := ctx.Err(); err != nil {
@@ -85,9 +86,20 @@ func (e *RegexpExtractor) Extract(ctx context.Context, html string) ([]entity.He
 		}
 		headings = append(headings, entity.Heading{
 			Level:  level,
-			Text:   utils.RemoveStuff(group["name"]),
+			Text:   renderedHeadingText(group["name"]),
 			Anchor: strings.TrimPrefix(anchor, "#"),
 		})
 	}
 	return headings, nil
+}
+
+func renderedHeadingText(fragment string) string {
+	tokens := html.NewTokenizer(strings.NewReader(fragment))
+	var text strings.Builder
+	for token := tokens.Next(); token != html.ErrorToken; token = tokens.Next() {
+		if token == html.TextToken {
+			text.Write(tokens.Raw())
+		}
+	}
+	return utils.RemoveStuff(text.String())
 }

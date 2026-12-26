@@ -33,7 +33,8 @@ func NewRenderer(cfg Config) *Renderer {
 }
 
 // Render turns headings into a Markdown TOC. When AbsolutePaths is set, path is
-// prefixed to every anchor, which is what multi-document mode needs.
+// prefixed to every anchor, which is what multi-document mode needs. A space would
+// end the link destination in Markdown, so spaces in path are written as %20.
 func (r *Renderer) Render(ctx context.Context, path string, headings []entity.Heading) (entity.Toc, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, err
@@ -50,6 +51,10 @@ func (r *Renderer) Render(ctx context.Context, path string, headings []entity.He
 		minLevel = min(minLevel, heading.Level)
 	}
 	baseLevel := max(minLevel, r.cfg.StartDepth+1)
+	linkPath := ""
+	if r.cfg.AbsolutePaths {
+		linkPath = strings.ReplaceAll(path, " ", "%20")
+	}
 
 	result := make(entity.Toc, 0, len(headings))
 	for _, heading := range headings {
@@ -67,10 +72,7 @@ func (r *Renderer) Render(ctx context.Context, path string, headings []entity.He
 		if r.cfg.Escape {
 			text = escapeSpecialCharacters(text)
 		}
-		link := "#" + heading.Anchor
-		if r.cfg.AbsolutePaths {
-			link = path + link
-		}
+		link := linkPath + "#" + heading.Anchor
 		indent := strings.Repeat(" ", max(0, heading.Level-baseLevel)*max(0, r.cfg.Indent))
 		result = append(result, indent+"* ["+text+"]("+link+")")
 	}

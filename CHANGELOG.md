@@ -117,6 +117,9 @@ Planned release: 2.1.0.
   surfacing a bare HTTP status.
 - Remote Markdown documents now render links against their source URL instead of the
   path of the temporary file they were downloaded to.
+- With several documents, TOC links to a path or URL with spaces work. The spaces are
+  written as `%20`; before, GitHub showed such entries as plain text.
+  ([#100](https://github.com/ekalinin/github-markdown-toc.go/issues/100))
 
 ## [2.0.1] - 2026-04-03
 

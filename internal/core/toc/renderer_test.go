@@ -169,6 +169,15 @@ func TestRendererRenderPrefixesPath(t *testing.T) {
 			},
 		},
 		{
+			name: "only spaces in the path are escaped",
+			cfg:  Config{AbsolutePaths: true, Escape: true, Indent: 2},
+			path: "my docs/50%20 a_b/Страница.md",
+			want: entity.Toc{
+				"* [Root](my%20docs/50%20%20a_b/Страница.md#root)",
+				"  * [Child](my%20docs/50%20%20a_b/Страница.md#child)",
+			},
+		},
+		{
 			name: "absolute paths off ignores the path",
 			cfg:  Config{Escape: true, Indent: 2},
 			path: "docs/README.md",

@@ -330,6 +330,11 @@ Controller
 
 When debug mode is enabled, `LocalMd` writes the returned HTML to `<input>.debug.html` through `FileWriter`.
 
+`mdsplit.WithoutFrontMatter` removes a leading YAML mapping from the render
+input only. `RemotePoster.Post` applies it to small documents. For larger inputs,
+`HTMLConverter` applies it once before splitting, so later chunks can still begin
+with a Markdown thematic break.
+
 `HTMLConverter.Convert` returns one HTML string per request. A document larger than
 384 KB is cut by `mdsplit` at blank lines outside fenced code blocks, HTML comments
 and raw HTML blocks, so every chunk parses the way those lines parse inside the whole

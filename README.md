@@ -432,6 +432,12 @@ No escape
 * [Dockerfile.vim](#dockerfilevim)
 ```
 
+**YAML front matter.** When reading a local file, standard input or a raw
+Markdown URL, the TOC generator skips an initial
+YAML mapping enclosed by lines of three dashes (`---`). For example, a metadata
+line such as `title: Sample` no longer appears as a heading. The source file
+keeps its metadata.
+
 Large documents
 ---------------
 

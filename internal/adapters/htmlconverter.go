@@ -78,7 +78,7 @@ func (c *HTMLConverter) convertInChunks(ctx context.Context, ghURL, file string)
 	if err != nil {
 		return nil, err
 	}
-	chunks, err := mdsplit.Split(content, maxChunkBytes)
+	chunks, err := mdsplit.Split(mdsplit.WithoutFrontMatter(content), maxChunkBytes)
 	if err != nil {
 		return nil, err
 	}

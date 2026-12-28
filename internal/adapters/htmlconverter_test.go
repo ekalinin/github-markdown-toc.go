@@ -169,6 +169,7 @@ func TestHTMLConverterSplitsLargeDocuments(t *testing.T) {
 	defer srv.Close()
 
 	var doc strings.Builder
+	doc.WriteString("---\ntitle: Sample\n---\n")
 	for doc.Len() <= 3*maxChunkBytes {
 		doc.WriteString("# Heading\n\n")
 		doc.WriteString(strings.Repeat("word ", 200))
@@ -193,6 +194,9 @@ func TestHTMLConverterSplitsLargeDocuments(t *testing.T) {
 	if len(bodies) != len(got) {
 		t.Fatalf("got %d requests for %d chunks, want one each", len(bodies), len(got))
 	}
+	if !strings.HasPrefix(string(bodies[0]), "# Heading") {
+		t.Error("first chunk should start after the YAML front matter")
+	}
 	for i, body := range bodies {
 		if len(body) > maxChunkBytes {
 			t.Errorf("request %d carried %d bytes, want at most %d", i, len(body), maxChunkBytes)
@@ -202,5 +206,39 @@ func TestHTMLConverterSplitsLargeDocuments(t *testing.T) {
 		if want := fmt.Sprintf("<h1>chunk %d</h1>", i+1); html != want {
 			t.Errorf("chunk %d is %q, want %q", i, html, want)
 		}
+	}
+}
+
+func TestHTMLConverterSkipsYAMLFrontMatter(t *testing.T) {
+	const heading = "# Introduction\n"
+	for _, tc := range []struct {
+		name, input, want string
+	}{
+		{"mapping", "---\ntitle: Sample\n---\n" + heading, heading},
+		{"CRLF", "---\r\ntags:\r\n  - go\r\n---\r\n" + heading, heading},
+		{"unclosed", "---\ntitle: Sample\n", "---\ntitle: Sample\n"},
+		{"thematic break", "---\nIntroduction\n---\n", "---\nIntroduction\n---\n"},
+		{"later block", heading + "---\ntitle: Sample\n---\n", heading + "---\ntitle: Sample\n---\n"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				body, err := io.ReadAll(r.Body)
+				if err != nil {
+					t.Error(err)
+				}
+				if string(body) != tc.want {
+					t.Errorf("render request = %q, want %q", body, tc.want)
+				}
+			}))
+			defer srv.Close()
+			file := filepath.Join(t.TempDir(), "doc.md")
+			if err := os.WriteFile(file, []byte(tc.input), 0600); err != nil {
+				t.Fatal(err)
+			}
+			converter := NewHTMLConverterWithClient("", srv.URL, srv.Client(), NewLogger(false))
+			if _, err := converter.Convert(context.Background(), file); err != nil {
+				t.Fatal(err)
+			}
+		})
 	}
 }

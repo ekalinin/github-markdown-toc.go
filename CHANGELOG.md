@@ -87,6 +87,9 @@ Planned release: 2.1.0.
 
 ### Fixed
 
+- A leading YAML metadata block no longer produces a spurious heading in the TOC
+  for local files, standard input or raw Markdown URLs.
+
 - `--debug` writes its HTML dump next to the document you named. With `--skip-header`
   the dump used to be named after an internal temporary copy and was left behind in
   the temp directory.

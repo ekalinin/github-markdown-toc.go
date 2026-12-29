@@ -83,15 +83,10 @@ func (uc *LocalMd) DoAs(ctx context.Context, file, displayPath string) (entity.T
 		return nil, fmt.Errorf("convert local Markdown %q: %w", file, err)
 	}
 
-	if uc.debug {
-		// Name the dump after the document the user asked for. When the two differ,
-		// file is a temporary copy that its owner deletes, so a dump named after it
-		// would be stranded in the temp directory instead of next to the document.
-		debugTarget := file
-		if entity.GetType(displayPath) == entity.TypeLocalMD {
-			debugTarget = displayPath
-		}
-		htmlFile := debugTarget + ".debug.html"
+	// Only local documents have a persistent path for a debug dump. A download
+	// or a trimmed copy is temporary, and its owner only removes the copy.
+	if uc.debug && entity.GetType(displayPath) == entity.TypeLocalMD {
+		htmlFile := displayPath + ".debug.html"
 		uc.log.Info("LocalMD: writing html", "file", htmlFile)
 		// TODO: move to port
 		if err := uc.writer.Write(ctx, htmlFile, []byte(strings.Join(html, "\n"))); err != nil {

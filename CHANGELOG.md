@@ -87,7 +87,10 @@ Planned release: 2.1.0.
 
 ### Fixed
 
-- `--debug` writes its HTML dump next to the document you named. With `--skip-header`
+- `--debug` no longer leaves an HTML dump in the temporary directory when processing
+  remote raw Markdown, including with `--skip-header`.
+  ([#83](https://github.com/ekalinin/github-markdown-toc.go/issues/83))
+- `--debug` writes its HTML dump next to the local document you named. With `--skip-header`
   the dump used to be named after an internal temporary copy and was left behind in
   the temp directory.
 - `GH_TOC_URL` is honoured again when `--github-url` is not passed. The flag's non-empty

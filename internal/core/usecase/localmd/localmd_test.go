@@ -231,6 +231,22 @@ func TestLocalMdDoAsWritesDebugNextToTheDisplayPath(t *testing.T) {
 	}
 }
 
+func TestLocalMdDoAsSkipsDebugDumpForRemoteMarkdown(t *testing.T) {
+	const source = "https://raw.githubusercontent.com/owner/repo/main/README.md"
+	want := entity.Toc{"* [Title](#title)"}
+	grabber := &grabberStub{toc: &want}
+	uc := New(true, checkerStub{exists: true}, writerStub{err: errors.New("unexpected debug dump")},
+		converterStub{html: "<h1>Title</h1>"}, grabber, loggerStub{})
+
+	got, err := uc.DoAs(context.Background(), "ghtoc-remote-txt-123", source)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if grabber.gotPath != source || !slices.Equal(got, want) {
+		t.Errorf("got path %q and TOC %v, want %q and %v", grabber.gotPath, got, source, want)
+	}
+}
+
 // adapterWriter writes through to disk so the test can assert on real files.
 type adapterWriter struct{}
 

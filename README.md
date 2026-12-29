@@ -193,6 +193,9 @@ Table of Contents
 Remote files
 ------------
 
+For raw Markdown URLs, `--debug` shows the processing log and skips the HTML
+dump because the downloaded file is temporary.
+
 And here's an example, when you have a README.md like this:
 
   * [README.md without TOC](https://github.com/ekalinin/envirius/blob/f939d3b6882bfb6ecb28ef7b6e62862f934ba945/README.md)

@@ -328,7 +328,7 @@ Controller
   -> entity.Toc
 ```
 
-When debug mode is enabled, `LocalMd` writes the returned HTML to `<input>.debug.html` through `FileWriter`.
+When debug mode is enabled, `LocalMd` writes the returned HTML to `<displayPath>.debug.html` through `FileWriter` only for local Markdown paths.
 
 `HTMLConverter.Convert` returns one HTML string per request. A document larger than
 384 KB is cut by `mdsplit` at blank lines outside fenced code blocks, HTML comments
@@ -404,6 +404,9 @@ happens - the temporary file `RemoteMd` creates cannot be the target of a rewrit
 that is not `entity.TypeLocalMD`, and otherwise leaves the document unmodified.
 
 ### Remote raw Markdown
+
+In debug mode the original URL tells `LocalMd` to skip the HTML dump. This keeps
+the processing logs without leaving a file beside the download or a trimmed copy.
 
 ```text
 Controller

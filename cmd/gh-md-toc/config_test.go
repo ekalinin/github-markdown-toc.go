@@ -240,3 +240,27 @@ func TestParseConfigInsertRejectsStdinMarker(t *testing.T) {
 		t.Errorf("got error %q, want it to explain the dependency", err)
 	}
 }
+
+func TestParseConfigBullet(t *testing.T) {
+	for _, tt := range []struct {
+		args   []string
+		bullet string
+		files  []string
+	}{
+		{nil, "*", nil},
+		{[]string{"--bullet", "-", "one.md"}, "-", []string{"one.md"}},
+		{[]string{"--bullet=-", "-"}, "-", nil},
+		{[]string{"--bullet", "+", "one.md", "two.md"}, "+", []string{"one.md", "two.md"}},
+	} {
+		cfg, err := parseConfig(tt.args)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if cfg.TOC.Bullet != tt.bullet || !slices.Equal(cfg.Files, tt.files) {
+			t.Errorf("args %v: got bullet %q and files %v", tt.args, cfg.TOC.Bullet, cfg.Files)
+		}
+	}
+	if _, err := parseConfig([]string{"--bullet", "1."}); err == nil {
+		t.Error("accepted an invalid list marker")
+	}
+}

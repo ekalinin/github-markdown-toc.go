@@ -52,6 +52,15 @@ func TestRendererRender(t *testing.T) {
 			},
 		},
 		{
+			name: "custom bullet",
+			cfg:  Config{Bullet: "-", Indent: 2},
+			headings: []entity.Heading{
+				{Level: 1, Text: "Root", Anchor: "root"},
+				{Level: 2, Text: "Child", Anchor: "child"},
+			},
+			want: entity.Toc{"- [Root](#root)", "  - [Child](#child)"},
+		},
+		{
 			name: "custom indentation",
 			cfg:  Config{Escape: true, Indent: 4},
 			want: entity.Toc{

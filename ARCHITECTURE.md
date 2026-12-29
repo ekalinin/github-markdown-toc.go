@@ -195,7 +195,7 @@ through `localChain`; only the temp-file-into-`InsertMd` combination is disallow
 | `internal/core/usecase/remotemd` | `RemoteMd` | Downloads raw Markdown to a temporary file and delegates processing to `localChain`. |
 | `internal/core/usecase/remotehtml` | `RemoteHTML` | Downloads GitHub JSON data and generates a TOC through the JSON path. |
 | `internal/core/toc` | `Generator` | Combines a heading extractor with the shared renderer. |
-| `internal/core/toc` | `Renderer` | Applies depth, indentation, escaping, and link rules to headings. |
+| `internal/core/toc` | `Renderer` | Applies depth, indentation, bullet, escaping, and link rules to headings. |
 | `internal/core/entity` | `Heading` | Represents a parsed heading before Markdown rendering. |
 | `internal/core/entity` | `Toc` | Represents the generated TOC as Markdown lines and prints it. |
 | `internal/core/entity` | `Type` | Classifies an input as local Markdown, remote raw Markdown, or remote HTML. |
@@ -275,7 +275,8 @@ app.Config
 │   ├── StartDepth int
 │   ├── Depth int
 │   ├── Escape bool
-│   └── Indent int
+│   ├── Indent int
+│   └── Bullet string
 └── Insert app.InsertConfig
     ├── Enabled bool
     └── NoBackup bool
@@ -452,7 +453,7 @@ The extractors only understand their external formats:
 
 - start-depth filtering;
 - maximum-depth filtering;
-- indentation;
+- indentation and bullet selection;
 - special-character escaping;
 - relative or absolute links;
 - Markdown list formatting.

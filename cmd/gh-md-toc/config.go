@@ -26,6 +26,7 @@ type cliOptions struct {
 	noEscape   *bool
 	token      *string
 	indent     *int
+	bullet     *string
 	debug      *bool
 	githubURL  *string
 	reVersion  *string
@@ -48,6 +49,7 @@ func newCLI() (*kingpin.Application, cliOptions) {
 		depth:      parser.Flag("depth", "How many levels of headings to include. Defaults to 0 (all)").Default("0").Int(),
 		noEscape:   parser.Flag("no-escape", "Do not escape chars in sections").Bool(),
 		token:      parser.Flag("token", "GitHub personal token").Envar("GH_TOC_TOKEN").String(),
+		bullet:     parser.Flag("bullet", "List marker (*, - or +)").Default(coretoc.DefaultConfig().Bullet).Enum("*", "-", "+"),
 		indent:     parser.Flag("indent", "Indent space of generated list").Default("2").Int(),
 		debug:      parser.Flag("debug", "Show debug info").Bool(),
 		githubURL: parser.Flag(
@@ -82,7 +84,13 @@ func extractStdinMarker(args []string) ([]string, bool) {
 	rest := make([]string, 0, len(args))
 	for _, arg := range args {
 		if arg == stdinMarker {
-			found = true
+			// Kingpin treats a standalone dash as a flag. Keep it attached
+			// when it is the value of --bullet rather than the STDIN marker.
+			if n := len(rest); n > 0 && rest[n-1] == "--bullet" {
+				rest[n-1] = "--bullet=-"
+			} else {
+				found = true
+			}
 			continue
 		}
 		rest = append(rest, arg)
@@ -132,6 +140,7 @@ func parseConfig(args []string) (app.Config, error) {
 			Depth:      *options.depth,
 			Escape:     !*options.noEscape,
 			Indent:     *options.indent,
+			Bullet:     *options.bullet,
 		},
 		Insert: app.InsertConfig{
 			Enabled:  *options.insert,

@@ -100,6 +100,7 @@ Flags:
   --no-escape      Do not escape chars in sections
   --token=TOKEN    GitHub personal token
   --indent=2       Indent space of generated list
+  --bullet="*"     List marker (*, - or +)
   --debug          Show debug info
   --github-url="https://api.github.com"
                    GitHub URL. Default: https://api.github.com
@@ -406,6 +407,9 @@ Created by [gh-md-toc](https://github.com/ekalinin/github-markdown-toc)
 
 Depth
 -----
+
+Use `--bullet=-` or `--bullet=+` to replace the default `*` marker at every level.
+For example, `gh-md-toc --bullet - README.md` prints entries like `- [Usage](#usage)`.
 
 Use `--depth=INT` to control how many levels of headers to include in the TOC
 

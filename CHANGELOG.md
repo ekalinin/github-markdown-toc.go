@@ -11,6 +11,8 @@ Planned release: 2.1.0.
 
 ### Added
 
+- `--bullet` selects the list marker (`*`, `-`, or `+`) at every TOC level.
+
 - `--insert` writes the generated TOC directly into a document, replacing everything
   between a `<!--ts-->` and `<!--te-->` marker pair. A backup copy is kept next to the
   file unless `--no-backup` is also passed.

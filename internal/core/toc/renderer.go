@@ -14,12 +14,14 @@ type Config struct {
 	Depth         int
 	Escape        bool
 	Indent        int
+	Bullet        string
 }
 
 func DefaultConfig() Config {
 	return Config{
 		Escape: true,
 		Indent: 2,
+		Bullet: "*",
 	}
 }
 
@@ -29,6 +31,9 @@ type Renderer struct {
 }
 
 func NewRenderer(cfg Config) *Renderer {
+	if cfg.Bullet == "" {
+		cfg.Bullet = DefaultConfig().Bullet
+	}
 	return &Renderer{cfg: cfg}
 }
 
@@ -72,7 +77,7 @@ func (r *Renderer) Render(ctx context.Context, path string, headings []entity.He
 			link = path + link
 		}
 		indent := strings.Repeat(" ", max(0, heading.Level-baseLevel)*max(0, r.cfg.Indent))
-		result = append(result, indent+"* ["+text+"]("+link+")")
+		result = append(result, indent+r.cfg.Bullet+" ["+text+"]("+link+")")
 	}
 	return result, nil
 }
